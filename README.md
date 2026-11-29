@@ -13,21 +13,15 @@ El objetivo de esta kata es configurar **NGINX** como punto de entrada (reverse 
    git clone https://github.com/TextBox75/kata5.git
    cd kata5
    ```
+   
+2. **Compilar el proyecto Java:**
+   Abrir la carpeta con **IntelliJ IDEA** utilizando **JDK 21** (o superior) y ejecutar el lifecycle de maven `package` para el módulo `service`.
 
-2. **Compilar el proyecto Java (si aplica compilación previa al despliegue):**
-   Abrir la carpeta con **IntelliJ IDEA** utilizando **JDK 21** (o superior) o ejecutar desde terminal:
-   ```bash
-   mvn clean package
-   ```
+3. **Iniciar los servicios:**
+   Ejecutar `start.sh` en la carpeta de `load-balancer`.
 
-3. **Arrancar la infraestructura (NGINX, Consul y réplicas de los servicios):**
-   Levantar el entorno completo mediante Docker Compose:
-   ```bash
-   docker compose up -d --build
-   ```
-
-4. **Ejecutar el cliente / script de verificación:**
-   Ejecutar la clase `Main` del cliente desde IntelliJ IDEA y ejecutar el script `start.sh` para lanzar diferentes instancias de servicios web.
+4. **Ejecutar el cliente:**
+   En IntelliJ ejecutar la clase main del cliente, donde se podrá ver las respuestas a las peticiones realizadas por el cliente en la consola.
 
 **Requisitos y dependencias:**
 - **JDK 21** (o superior) y **Maven** (`pom.xml`).
@@ -45,22 +39,22 @@ Todos los contenedores operan dentro de una misma red interna compartida de Dock
 
 | Ruta pública (NGINX) | Bloque `upstream` | Servicio en Consul |
 |:---------------------|:------------------|:-------------------|
-| `GET /powers1/`      | `powers1`         | `powers_service_1` |
-| `GET /powers2/`      | `powers2`         | `powers_service_2` |
+| `/powers1/`          | `powers1`         | `powers_service_1` |
+| `/powers2/`          | `powers2`         | `powers_service_2` |
 
 **Branch odd**
 
 | Ruta pública (NGINX) | Bloque `upstream` | Servicio en Consul |
 |:---------------------|:------------------|:-------------------|
-| `GET /odd1/`         | `odd1`            | `odd_service_1`    |
-| `GET /odd2/`         | `odd2`            | `odd_service_2`    |
+| `/odd1/`             | `odd1`            | `odd_service_1`    |
+| `/odd2/`             | `odd2`            | `odd_service_2`    |
 
 **Branch even**
 
 | Ruta pública (NGINX) | Bloque `upstream` | Servicio en Consul |
 |:---------------------|:------------------|:-------------------|
-| `GET /even1/`        | `even1`           | `even_service_1`   |
-| `GET /even2/`        | `even2`           | `even_service_2`   |
+| `/even1/`            | `even1`           | `even_service_1`   |
+| `/even2/`            | `even2`           | `even_service_2`   |
 
 **Estructura del proyecto:**
 - `src/`: Código fuente en Java del servicio web (endpoints de negocio, endpoint `/health` y cabecera identificativa `X-Node`) y del cliente de pruebas.
