@@ -27,13 +27,13 @@ El objetivo de esta kata es configurar **NGINX** como punto de entrada (reverse 
    ```
 
 4. **Ejecutar el cliente / script de verificación:**
-   Ejecutar la clase `Main` del cliente desde IntelliJ IDEA o mediante Maven/script para lanzar ráfagas de peticiones contra las rutas públicas y observar la cabecera `X-Node` devuelta por cada réplica.
+   Ejecutar la clase `Main` del cliente desde IntelliJ IDEA o mediante el script `start.sh` para lanzar ráfagas de peticiones contra las rutas públicas y observar la cabecera `X-Node` devuelta por cada réplica.
 
 **Requisitos y dependencias:**
 - **JDK 21** (o superior) y **Maven** (`pom.xml`).
 - **Docker** y **Docker Compose**.
 - **NGINX** (`1.27.3` o superior, requerido para soporte de resolución dinámica DNS SRV en `upstream`).
-- **HashiCorp Consul** (agente servidor con interfaz DNS habilitada en el puerto `8600` UDP/TCP y API HTTP en `8500`).
+- **HashiCorp Consul** (agente servidor con interfaz API HTTP en `8500`).
 
 ---
 
@@ -41,17 +41,31 @@ El objetivo de esta kata es configurar **NGINX** como punto de entrada (reverse 
 
 Todos los contenedores operan dentro de una misma red interna compartida de Docker Compose para garantizar que las direcciones anunciadas en Consul sean alcanzables directamente desde NGINX.
 
-| Ruta pública (NGINX) | Bloque `upstream` | Servicio en Consul | Descripción / Dominio |
-| :--- | :--- | :--- | :--- |
-| `GET /api/v1/...` *(ajustar ruta)* | `upstream_v1` | `service-v1` | Primer grupo de réplicas con descubrimiento vía DNS SRV de Consul |
-| `GET /api/v2/...` *(ajustar ruta)* | `upstream_v2` | `service-v2` | Segundo grupo de réplicas aislado con su propio pool dinámico |
+**Branch master**
 
-*(Nota: Ajusta los nombres exactos de las rutas públicas, bloques `upstream` y nombres de servicio de Consul según tu `nginx.conf`).*
+| Ruta pública (NGINX) | Bloque `upstream` | Servicio en Consul |
+|:---------------------|:------------------|:-------------------|
+| `GET /powers1/`      | `powers1`         | `powers_service_1` |
+| `GET /powers2/`      | `powers2`         | `powers_service_2` |
+
+**Branch odd**
+
+| Ruta pública (NGINX) | Bloque `upstream` | Servicio en Consul |
+|:---------------------|:------------------|:-------------------|
+| `GET /odd1/`         | `odd1`            | `odd_service_1`    |
+| `GET /odd2/`         | `odd2`            | `odd_service_2`    |
+
+**Branch even**
+
+| Ruta pública (NGINX) | Bloque `upstream` | Servicio en Consul |
+|:---------------------|:------------------|:-------------------|
+| `GET /even1/`        | `even1`           | `even_service_1`   |
+| `GET /even2/`        | `even2`           | `even_service_2`   |
 
 **Estructura del proyecto:**
 - `src/`: Código fuente en Java del servicio web (endpoints de negocio, endpoint `/health` y cabecera identificativa `X-Node`) y del cliente de pruebas.
-- `nginx/nginx.conf`: Configuración de NGINX con bloques `zone`, directiva `resolver` apuntando al DNS de Consul y servidores definidos con `service=... resolve`.
-- `docker-compose.yml`: Orquestación de Consul, NGINX y las réplicas iniciales de cada upstream.
+- `nginx/webservice.conf`: Configuración de NGINX.
+- `docker-compose.yml`: Orquestación de Consul y NGINX.
 
 ---
 
@@ -72,23 +86,10 @@ Para cumplir con la dinámica de repetición deliberada requerida, la kata se ha
 
 ### Enlace al vídeo explicativo
 
-https://www.youtube.com/watch?v=Dwny4EU64NY *(Actualizar con el enlace al vídeo de máximo 7 minutos de la Kata 5)*
+https://www.youtube.com/watch?v=FsyA3SGt8EQ
 
 ---
 
-### Verificación y pruebas de elasticidad
+### Verificación
 
-Se ha verificado el funcionamiento dinámico del sistema sin reiniciar ni recargar NGINX en ningún momento mediante los siguientes escenarios:
-
-1. **Enrutamiento y reparto inicial:**
-   Ejecución del cliente enviando múltiples peticiones consecutivas a ambas rutas públicas (`v1` y `v2`), comprobando mediante la cabecera `X-Node` que NGINX alterna las respuestas entre las réplicas activas de cada grupo y que los resultados son consistentes.
-   ```bash
-   # Ejemplo de comprobación manual por consola
-   for i in {1..6}; do curl -i -s http://localhost:8080/api/v1/compute | grep -E "HTTP/|X-Node"; done
-   ```
-
-2. **Baja de una réplica (Tolerancia a fallos):**
-   Detención controlada de una de las réplicas de un grupo (`docker stop <contenedor_replica>`). Tras superar el intervalo del *health check* de Consul y expirar el TTL de la caché DNS en NGINX, las peticiones dejan de enrutarse al nodo caído sin errores hacia el cliente, mientras el segundo grupo (`v2`) continúa operando con normalidad.
-
-3. **Alta de una nueva réplica en caliente:**
-   Incorporación de una nueva instancia registrada en Consul bajo el mismo nombre de servicio (`docker compose up -d --scale ...` o arranque de un nuevo contenedor). Una vez que Consul valida su `/health`, NGINX la descubre automáticamente vía DNS SRV y comienza a incluirla en el balanceo de carga.
+La verificación se realiza en tiempo real en el vídeo explicativo adjuntado anteriormente.
