@@ -27,7 +27,7 @@ El objetivo de esta kata es configurar **NGINX** como punto de entrada (reverse 
    ```
 
 4. **Ejecutar el cliente / script de verificación:**
-   Ejecutar la clase `Main` del cliente desde IntelliJ IDEA o mediante el script `start.sh` para lanzar ráfagas de peticiones contra las rutas públicas y observar la cabecera `X-Node` devuelta por cada réplica.
+   Ejecutar la clase `Main` del cliente desde IntelliJ IDEA y ejecutar el script `start.sh` para lanzar diferentes instancias de servicios web.
 
 **Requisitos y dependencias:**
 - **JDK 21** (o superior) y **Maven** (`pom.xml`).
@@ -64,7 +64,7 @@ Todos los contenedores operan dentro de una misma red interna compartida de Dock
 
 **Estructura del proyecto:**
 - `src/`: Código fuente en Java del servicio web (endpoints de negocio, endpoint `/health` y cabecera identificativa `X-Node`) y del cliente de pruebas.
-- `nginx/webservice.conf`: Configuración de NGINX.
+- `load-balancer/webservice.conf`: Configuración de NGINX.
 - `docker-compose.yml`: Orquestación de Consul y NGINX.
 
 ---
@@ -77,10 +77,10 @@ Para cumplir con la dinámica de repetición deliberada requerida, la kata se ha
   Implementación principal donde los servicios calculan y sirven sucesiones/operaciones de **potencias de dos** ($2^n$). Incluye la configuración completa de balanceo dinámico con NGINX, registro automático en Consul y verificación de alta/baja de nodos.
 
 - **Rama `impares` (Segunda repetición — Números impares):**
-  Réplica completa del despliegue aplicando el mismo esquema de enrutamiento por ruta, descubrimiento DNS SRV y chequeos de salud, orientada al cálculo y entrega de **números impares** ($2n + 1$), introduciendo variaciones en los identificadores de nodo y puertos expuestos.
+  Réplica completa del despliegue aplicando el mismo esquema de enrutamiento por ruta, descubrimiento DNS SRV y chequeos de salud, orientada al cálculo y entrega de **números impares** ($2n + 1$).
 
 - **Rama `pares` (Tercera repetición — Números pares):**
-  Tercera iteración equivalente centrada en el servicio de **números pares** ($2n$), consolidando la configuración de caché DNS, intervalos de *health check* en Consul y pruebas de tolerancia a fallos ante la caída de réplicas.
+  Tercera iteración equivalente centrada en el servicio de **números pares** ($2n$), consolidando la configuración de caché DNS e intervalos de *health check* en Consul.
 
 ---
 
